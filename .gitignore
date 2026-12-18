@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# Raw Inspect logs (back these up elsewhere)
+logs/
+
+# System and language clutter
+.DS_Store
+__pycache__/
+.pytest_cache/
+.venv/
+.Rhistory
+.RData
