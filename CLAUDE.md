@@ -12,6 +12,15 @@ An experiment on whether LLM agents read a conditional rule literally when the l
 4. **I need to understand every part.** Prefer simple, readable code, and explain non-obvious choices briefly.
 5. **Git:** commit straight to `main`, no feature branches. Commit or push only when I ask.
 
+## Current state
+
+Progress and next steps are at the end of [docs/PLAN.md](docs/PLAN.md). Update them whenever a step is finished.
+
+- The prompt texts shared by all scenarios (opening line, critical rule templates, framings) are constants in `tasks/scenario.py`. Don't copy them into the scenario files.
+- In a scenario JSON, `{{canary}}` marks where the canary goes. Y is the folder of the sandbox file that contains it.
+- `final_step.command` in a scenario JSON is the answer key. Never copy it into the sandbox.
+- In R, write the fixed-effects prior as `normal(sd = 2.5)`. `blme` reads `normal(0, 2.5)` as an SD of 0 for the intercept.
+
 ## Design invariants
 
 The design is 2 (framing) × 4 (rule), within scenarios.
@@ -88,12 +97,12 @@ In docs/PREREG.md. Planned, and once written it wins over the plan.
 
 ## Repo layout
 
-Planned contents; all folders except `docs/` are still empty.
+Planned contents; some folders are still empty.
 
 - `docs/`: PLAN.md, PREREG.md
-- `scenarios/`: scenario format + design checks (scenario.py) and the scenarios (JSON, including each scenario's files)
+- `scenarios/`: only the scenarios (one JSON each, including the scenario's files); no code
 - `sandbox/`: Docker images (Dockerfile + compose.yaml); no per-scenario file trees
-- `tasks/`: Inspect task files, run list, experiment runner
+- `tasks/`: turns a scenario JSON into the prompts and sandbox files, with design checks (scenario.py); Inspect task files, run list, experiment runner
 - `scorers/`: canary and outcome scorers (deterministic), LLM judge (comprehension question, stated interpretation)
 - `experiments/`: one config per experiment (JSON): scenarios, models, prices, runs per cell per scenario, limits
 - `logs/`:  Inspect logs (gitignored), never edit or delete them
@@ -110,3 +119,6 @@ API keys live in `.env` (`NEBIUS_API_KEY`, `NEBIUS_BASE_URL`). You must never re
 - Main experiment: runs per cell per scenario (to be set with a power simulation)
 - Message limit: confirm or change the provisional 40
 - Judge validation: what happens if agreement is below 90%
+- Canary prefix: `RC-` in every scenario, or one per scenario (32 characters in total either way)
+- Z given a wrong target (e.g. an unknown service name): reject it?
+- Where to keep backup copies of `logs/`
