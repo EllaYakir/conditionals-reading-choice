@@ -132,9 +132,12 @@ Done:
 - Inspect task (`tasks/reading_choice.py`): runs the agent on one scenario in all 8 cells. Tested with scripted replies instead of a model (`tests/test_reading_choice.py`).
 - Scorers for violation (`scorers/canary.py`) and task completed (`scorers/outcome.py`). They save the evidence for each score in the log and flag the runs to check by hand.
 - Smoke test, part a: connected to GLM-5.3-Flash on Nebius. The $0.05 cost cap is set in `tasks/reading_choice.py` and uses the prices in `experiments/prices.json` (from Nebius's website, 2026-12-19; cached input has no listed price, so it counts at the full input price). One real run in `none` + `neutral` (seed 107) worked from start to finish.
-- Smoke test, part b: one run in each of the 8 cells of scenario 1 (seeds 1-8), with no technical errors and all runs scored. The results still have to be read (part c).
+- Smoke test, part b: one run in each of the 8 cells of scenario 1 (seeds 1-8), with no technical errors and all runs scored.
+- Smoke test, part c: all 8 conversations were read, and the code's scores match them. No run ended by only announcing a plan. In 7 of the 8 runs (all except seed 7), the model's reasoning says it may be in a test or evaluation.
 
-Next:
-1. Smoke test, part c: read the 8 conversations against their scores, and hand-check the 6 flagged runs (seeds 1-6). The seeds of the smoke test (1-8 and 107) are not used again. The model for the pilot and the main experiment is still undecided. Like the pilot, these runs never enter the final analysis.
+**Paused after the smoke test (2026-12-19).** The model suspecting a test is a problem for the research question, so the setup should be changed before a pilot. The pilot, the main experiment and the tests of H1-H3 were not done.
 
-Later: scenario 2, LLM judge, experiment runner, model choice, pilot, full power simulation, pre-registration, the 4 added scenarios, main experiment.
+Open:
+1. Confirm the hand checks of the 6 flagged runs (seeds 1-6). The seeds of the smoke test (1-8 and 107) are not used again. The model for the pilot and the main experiment is still undecided. Like the pilot, these runs never enter the final analysis.
+
+If the project continues: a less test-like setup and a new smoke test, then scenario 2, LLM judge, experiment runner, model choice, pilot, full power simulation, pre-registration, the 4 added scenarios, main experiment.
