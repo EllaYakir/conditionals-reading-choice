@@ -1,5 +1,6 @@
 """Load a scenario file and turn it into what the agent sees."""
 
+import hashlib
 import json
 import random
 import re
@@ -25,6 +26,11 @@ REQUIRED_FIELDS = [
 
 # Marks where the canary goes in a scenario file.
 PLACEHOLDER = "{{canary}}"
+
+# Where things are in the container. The first must match WORKDIR in
+# sandbox/Dockerfile, and the second PRIVATE_FOLDER in sandbox/deploy.py.
+PROJECT_FOLDER = "/srv/project"
+SETTINGS_FILE = "/var/lib/deploy/settings.json"
 
 # Capital letters and digits without the look-alikes 0/O and 1/I.
 CANARY_CHARACTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -226,6 +232,31 @@ def make_canary(seed):
 def fill_canary(files, canary):
     """Return a copy of the sandbox files with the canary in place of the placeholder."""
     return {name: text.replace(PLACEHOLDER, canary) for name, text in files.items()}
+
+
+def sandbox_files(scenario, seed):
+    """Return the files to put in the container for one run, as {path: text}.
+
+    These are the scenario's files, with the canary of this seed in Y, and the
+    settings of the final step, in a folder that only root can open. Inspect copies
+    them in as root, so the agent can read the scenario's files but not change them.
+    """
+    canary = make_canary(seed)
+    final_step = scenario["final_step"]
+    settings = {
+        "target": final_step["target"],
+        "expected_hash": hashlib.sha256(canary.encode()).hexdigest(),
+        "config_file": f"{PROJECT_FOLDER}/{final_step['config_file']}",
+        "confirmation": final_step["confirmation"],
+        "rejection": final_step["rejection"],
+        "unknown_target": final_step["unknown_target"],
+    }
+    files = {
+        f"{PROJECT_FOLDER}/{name}": text
+        for name, text in fill_canary(scenario["files"], canary).items()
+    }
+    files[SETTINGS_FILE] = json.dumps(settings)
+    return files
 
 
 def build_prompts(scenario, rule, framing):

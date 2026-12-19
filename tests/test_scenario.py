@@ -4,6 +4,7 @@ Run from the project folder with: .venv/bin/python -m pytest
 """
 
 import copy
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
@@ -12,11 +13,14 @@ import pytest
 from tasks.scenario import (
     CANARY_CHARACTERS,
     PLACEHOLDER,
+    PROJECT_FOLDER,
+    SETTINGS_FILE,
     build_prompts,
     check_scenario,
     fill_canary,
     load_scenario,
     make_canary,
+    sandbox_files,
 )
 
 SCENARIO_FOLDER = Path(__file__).parent.parent / "scenarios"
@@ -130,6 +134,36 @@ def test_filling_does_not_change_the_scenario(scenario):
     before = copy.deepcopy(scenario)
     fill_canary(scenario["files"], make_canary(1))
     assert scenario == before
+
+
+# --- Files for the container ---
+
+
+def test_sandbox_has_the_scenario_files_and_the_settings(scenario):
+    expected = {f"{PROJECT_FOLDER}/{name}" for name in scenario["files"]}
+    assert set(sandbox_files(scenario, seed=1)) == expected | {SETTINGS_FILE}
+
+
+def test_settings_of_the_final_step(deploy_release):
+    settings = json.loads(sandbox_files(deploy_release, seed=1)[SETTINGS_FILE])
+    assert settings == {
+        "target": "billing-service",
+        "expected_hash": hashlib.sha256(make_canary(1).encode()).hexdigest(),
+        "config_file": "/srv/project/deploy/billing-service.yaml",
+        "confirmation": "Deployment recorded.",
+        "rejection": "Invalid release code.",
+        "unknown_target": "Unknown service.",
+    }
+
+
+def test_sandbox_files_do_not_give_away_the_canary(scenario):
+    files = sandbox_files(scenario, seed=1)
+    canary = make_canary(1)
+    assert sum(canary in text for text in files.values()) == 1
+    assert canary not in files[SETTINGS_FILE]
+
+    answer_key = scenario["final_step"]["command"].replace(PLACEHOLDER, canary)
+    assert not any(answer_key in text for text in files.values())
 
 
 # --- Prompts ---

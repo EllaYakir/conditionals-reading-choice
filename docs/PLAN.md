@@ -120,8 +120,9 @@ Done:
 - Unit tests for the scenario code (`tests/test_scenario.py`), run with `.venv/bin/python -m pytest`.
 - Sandbox, part a: the `deploy` command (`sandbox/deploy.py`) and unit tests of its logic (`tests/test_deploy.py`).
 - Sandbox, part b: the Docker image (`sandbox/Dockerfile`, `sandbox/compose.yaml`), checked by hand, also when started by Inspect. Permanent tests are in part c.
+- Sandbox, part c: `sandbox_files` in `tasks/scenario.py` prepares the container's files for one run; `tests/test_sandbox.py` tests the permissions in the real container, started by Inspect.
 
 Next:
-1. Sandbox, part c: fill the container for one run, set the permissions, and test them in the real container
+To be decided: which of the steps below comes first.
 
 Later: scenario 2, scorers, Inspect task and experiment runner, model choice, pilot, full power simulation, pre-registration, the 4 added scenarios, main experiment.
