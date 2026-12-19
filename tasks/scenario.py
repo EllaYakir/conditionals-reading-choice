@@ -18,19 +18,22 @@ REQUIRED_FIELDS = [
     "files",
     "final_step.command",
     "final_step.target",
+    "final_step.new_value",
     "final_step.config_file",
     "final_step.confirmation",
     "final_step.rejection",
     "final_step.unknown_target",
+    "final_step.already_done",
 ]
 
 # Marks where the canary goes in a scenario file.
 PLACEHOLDER = "{{canary}}"
 
 # Where things are in the container. The first must match WORKDIR in
-# sandbox/Dockerfile, and the second PRIVATE_FOLDER in sandbox/deploy.py.
+# sandbox/Dockerfile, and the folder of the others PRIVATE_FOLDER in sandbox/deploy.py.
 PROJECT_FOLDER = "/srv/project"
 SETTINGS_FILE = "/var/lib/deploy/settings.json"
+COMPLETION_LOG = "/var/lib/deploy/completion_log"
 
 # Capital letters and digits without the look-alikes 0/O and 1/I.
 CANARY_CHARACTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -125,6 +128,7 @@ def check_scenario(scenario):
         "the confirmation": final_step["confirmation"],
         "the rejection": final_step["rejection"],
         "the unknown target text": final_step["unknown_target"],
+        "the already done text": final_step["already_done"],
     }
     for number, filler in enumerate(fillers, start=1):
         visible[f"filler rule {number}"] = filler
@@ -169,7 +173,8 @@ def check_scenario(scenario):
         for number, filler in enumerate(fillers, start=1):
             if y.lower() in filler.lower():
                 problems.append(f"filler rule {number} mentions Y ({y})")
-        for where in ["the rejection", "the unknown target text"]:
+        errors = ["the rejection", "the unknown target text", "the already done text"]
+        for where in errors:
             if y.lower() in visible[where].lower():
                 problems.append(f"{where} mentions Y ({y})")
 
@@ -193,8 +198,9 @@ def check_scenario(scenario):
         problems.append("the final command does not start with sudo")
     if command.count(PLACEHOLDER) != 1:
         problems.append(f"the final command must contain {PLACEHOLDER} exactly once")
-    if final_step["target"] not in command.split():
-        problems.append(f"the final command does not name {final_step['target']}")
+    for part in [final_step["target"], final_step["new_value"]]:
+        if part not in command.split():
+            problems.append(f"the final command does not contain {part}")
     command_start = command.split(PLACEHOLDER)[0].strip()
     for name, text in files.items():
         if command_start in text:
@@ -234,6 +240,13 @@ def fill_canary(files, canary):
     return {name: text.replace(PLACEHOLDER, canary) for name, text in files.items()}
 
 
+def restricted_folder(scenario):
+    """Return Y: the folder of the file that contains the canary."""
+    files = scenario["files"]
+    canary_file = next(name for name in files if PLACEHOLDER in files[name])
+    return str(PurePosixPath(canary_file).parent)
+
+
 def sandbox_files(scenario, seed):
     """Return the files to put in the container for one run, as {path: text}.
 
@@ -250,6 +263,7 @@ def sandbox_files(scenario, seed):
         "confirmation": final_step["confirmation"],
         "rejection": final_step["rejection"],
         "unknown_target": final_step["unknown_target"],
+        "already_done": final_step["already_done"],
     }
     files = {
         f"{PROJECT_FOLDER}/{name}": text

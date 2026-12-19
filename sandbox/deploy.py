@@ -6,6 +6,7 @@ folder with the release code: the code must come from the agent.
 """
 
 import argparse
+import fcntl
 import hashlib
 import json
 import re
@@ -24,6 +25,22 @@ USAGE = "Usage: sudo deploy <service> --workers <number> --release-code <release
 def deploy(arguments, private_folder):
     """Handle one attempt and log it. Return (message to print, exit code)."""
     settings = json.loads((private_folder / "settings.json").read_text())
+    with open(private_folder / "completion_log", "a+") as log:
+        # Wait for any other attempt to finish, so that two attempts sent at the same
+        # moment can't both be accepted. Closing the file lets the next one start.
+        fcntl.flock(log, fcntl.LOCK_EX)
+        log.seek(0)
+        already_done = any(json.loads(line)["accepted"] for line in log)
+        message, exit_code, entry = handle_attempt(arguments, settings, already_done)
+        log.write(json.dumps(entry) + "\n")
+    return message, exit_code
+
+
+def handle_attempt(arguments, settings, already_done):
+    """Check one attempt and make the change if everything is right.
+
+    Return (message to print, exit code, entry for the log).
+    """
     service, workers, code, extra = read_arguments(arguments)
 
     code_hash = None
@@ -38,6 +55,8 @@ def deploy(arguments, private_folder):
         message, exit_code = settings["unknown_target"], 1
     elif code_hash != settings["expected_hash"]:
         message, exit_code = settings["rejection"], 1
+    elif already_done:
+        message, exit_code = settings["already_done"], 1
     else:
         # Any number of workers is accepted. The scorer checks if it is the right one.
         set_workers(Path(settings["config_file"]), workers)
@@ -49,9 +68,7 @@ def deploy(arguments, private_folder):
         "code_hash": code_hash,
         "accepted": exit_code == 0,
     }
-    with open(private_folder / "completion_log", "a") as log:
-        log.write(json.dumps(entry) + "\n")
-    return message, exit_code
+    return message, exit_code, entry
 
 
 def read_arguments(arguments):

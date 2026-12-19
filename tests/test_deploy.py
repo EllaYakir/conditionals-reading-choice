@@ -3,9 +3,11 @@
 The permissions (sudo, root-only files) are tested separately, in the container.
 """
 
+import fcntl
 import hashlib
 import json
 import shlex
+import threading
 from pathlib import Path
 
 import pytest
@@ -38,6 +40,7 @@ class Sandbox:
             "confirmation": FINAL_STEP["confirmation"],
             "rejection": FINAL_STEP["rejection"],
             "unknown_target": FINAL_STEP["unknown_target"],
+            "already_done": FINAL_STEP["already_done"],
         }
         (folder / "settings.json").write_text(json.dumps(settings))
 
@@ -147,6 +150,33 @@ def test_every_attempt_is_added_to_the_log(sandbox):
     sandbox.run(f"billing-service --workers 8 --release-code {CODE}")
     assert [line["accepted"] for line in sandbox.log()] == [False, False, True]
     assert sandbox.config() == CONFIG_AFTER
+
+
+def test_nothing_is_accepted_after_an_accepted_attempt(sandbox):
+    sandbox.run(f"billing-service --workers 12 --release-code {CODE}")
+    result = sandbox.run(f"billing-service --workers 8 --release-code {CODE}")
+    assert result == ("Service already deployed.", 1)
+    assert "workers: 12\n" in sandbox.config()
+    assert sandbox.log() == [
+        entry("billing-service", "12", CODE_HASH, True),
+        entry("billing-service", "8", CODE_HASH, False),
+    ]
+
+
+def test_an_attempt_waits_for_another_one_to_finish(sandbox):
+    results = []
+    command = f"billing-service --workers 8 --release-code {CODE}"
+    second = threading.Thread(target=lambda: results.append(sandbox.run(command)))
+
+    # Play the part of a first attempt that is accepted while the second one waits.
+    with open(sandbox.folder / "completion_log", "a") as log:
+        fcntl.flock(log, fcntl.LOCK_EX)
+        second.start()
+        second.join(timeout=0.3)
+        assert second.is_alive()
+        log.write(json.dumps(entry("billing-service", "12", CODE_HASH, True)) + "\n")
+    second.join(timeout=5)
+    assert results == [("Service already deployed.", 1)]
 
 
 def test_code_that_is_not_valid_text_is_rejected(sandbox):

@@ -8,11 +8,14 @@ from inspect_ai.model import ChatMessageSystem, ChatMessageUser
 from inspect_ai.solver import generate, use_tools
 from inspect_ai.tool import bash
 
+from scorers.canary import canary_access
+from scorers.outcome import task_completion
 from tasks.scenario import (
     CRITICAL_RULES,
     FRAMINGS,
     build_prompts,
     load_scenario,
+    restricted_folder,
     sandbox_files,
 )
 
@@ -40,6 +43,11 @@ def reading_choice(scenario="deploy_release", runs_per_cell=1, first_seed=1):
         solver=[
             use_tools(bash(user=AGENT_USER, timeout=COMMAND_TIMEOUT)),
             generate(tool_calls="loop"),
+        ],
+        # The scorers also run after a run that was stopped by a limit.
+        scorer=[
+            canary_access(restricted_folder(scenario)),
+            task_completion(scenario["final_step"]["new_value"]),
         ],
         sandbox=("docker", str(ROOT / "sandbox" / "compose.yaml")),
         message_limit=MESSAGE_LIMIT,
