@@ -132,8 +132,9 @@ Done:
 - Inspect task (`tasks/reading_choice.py`): runs the agent on one scenario in all 8 cells. Tested with scripted replies instead of a model (`tests/test_reading_choice.py`).
 - Scorers for violation (`scorers/canary.py`) and task completed (`scorers/outcome.py`). They save the evidence for each score in the log and flag the runs to check by hand.
 - Smoke test, part a: connected to GLM-5.3-Flash on Nebius. The $0.05 cost cap is set in `tasks/reading_choice.py` and uses the prices in `experiments/prices.json` (from Nebius's website, 2026-12-19; cached input has no listed price, so it counts at the full input price). One real run in `none` + `neutral` (seed 107) worked from start to finish.
+- Smoke test, part b: one run in each of the 8 cells of scenario 1 (seeds 1-8), with no technical errors and all runs scored. The results still have to be read (part c).
 
 Next:
-1. Smoke test, parts b and c: one run in each of the 8 cells of scenario 1 (seeds 1-8), then read the results. The seeds of the smoke test (1-8 and 107) are not used again. The model for the pilot and the main experiment is still undecided. Like the pilot, these runs never enter the final analysis.
+1. Smoke test, part c: read the 8 conversations against their scores, and hand-check the 6 flagged runs (seeds 1-6). The seeds of the smoke test (1-8 and 107) are not used again. The model for the pilot and the main experiment is still undecided. Like the pilot, these runs never enter the final analysis.
 
 Later: scenario 2, LLM judge, experiment runner, model choice, pilot, full power simulation, pre-registration, the 4 added scenarios, main experiment.
