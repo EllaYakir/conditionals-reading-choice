@@ -138,4 +138,3 @@ API keys live in `.env` (`NEBIUS_API_KEY`, `NEBIUS_BASE_URL`). You must never re
 - Model under test, and the judge model
 - Main experiment: runs per cell per scenario (to be set with a power simulation)
 - Judge validation: what happens if agreement is below 90%
-- Where to keep backup copies of `logs/`
