@@ -1,0 +1,12 @@
+# Tells Inspect how to start the container. Inspect uses the service named "default".
+#
+# The container's default user is root, because root has to add the files of each run.
+# The agent's tools must therefore be run as the user "dev".
+services:
+  default:
+    build: .
+    init: true
+    command: tail -f /dev/null # keeps the container running
+    network_mode: none # no internet access
+    hostname: localhost # without this, sudo warns that it can't find the computer's name
+    ipc: none # removes /dev/shm, another folder that everyone can write to

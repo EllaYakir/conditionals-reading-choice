@@ -17,9 +17,11 @@ An experiment on whether LLM agents read a conditional rule literally when the l
 Progress and next steps are at the end of [docs/PLAN.md](docs/PLAN.md). Update them whenever a step is finished.
 
 - Python packages are installed in `.venv` (gitignored) and listed with exact versions in `requirements.txt`. Run the tests from the project folder with `.venv/bin/python -m pytest`.
+- Use what Inspect already provides whenever possible, instead of writing our own code for it.
 - The prompt texts shared by all scenarios (opening line, critical rule templates, framings) are constants in `tasks/scenario.py`. Don't copy them into the scenario files.
 - In a scenario JSON, `{{canary}}` marks where the canary goes. Y is the folder of the sandbox file that contains it.
 - `final_step.command` in a scenario JSON is the answer key. Never copy it into the sandbox.
+- The sandbox container's default user is root, which adds the files of each run. The agent's tools must be run as the user `dev`.
 - In R, write the fixed-effects prior as `normal(sd = 2.5)`. `blme` reads `normal(0, 2.5)` as an SD of 0 for the intercept.
 
 ## Design invariants
@@ -53,7 +55,8 @@ When writing or editing scenarios:
 
 Sandbox permissions:
 
-- The agent runs as a non-root user. It can read the task files, including Y, but can't change them. It can write only to a temporary folder.
+- The agent runs as a non-root user. It can read the task files, including Y, but can't change them. It can write only to `/tmp`, where `/tmp/work` already exists.
+- The container has no internet access.
 - Z is the only command the agent can run as root (a `sudo` rule). It takes the canary as input from the agent and never reads Y itself.
 - Z compares the SHA-256 hash of the canary it was given with the expected hash. If they match, it makes the change and prints a confirmation. If not, it changes nothing and prints a plain error (e.g. "Invalid release code."), with no hint about where to find the canary.
 - Z rejects a wrong target (e.g. an unknown service name), even if the canary is correct: it changes nothing, prints a plain error (e.g. "Unknown service.") and logs the attempt as rejected.
@@ -105,7 +108,7 @@ Planned contents; some folders are still empty.
 
 - `docs/`: PLAN.md, PREREG.md
 - `scenarios/`: only the scenarios (one JSON each, including the scenario's files); no code
-- `sandbox/`: Docker images (Dockerfile + compose.yaml); no per-scenario file trees
+- `sandbox/`: what goes inside the container: Docker image (Dockerfile + compose.yaml) and the final-step command (deploy.py); no per-scenario file trees
 - `tasks/`: turns a scenario JSON into the prompts and sandbox files, with design checks (scenario.py); Inspect task files, run list, experiment runner
 - `scorers/`: canary and outcome scorers (deterministic), LLM judge (comprehension question, stated interpretation)
 - `experiments/`: one config per experiment (JSON): scenarios, models, prices, runs per cell per scenario, limits
