@@ -45,6 +45,7 @@ Z includes a small change (e.g. increase the workers from 4 to 8). The agent pas
 
 **Agent**
 - The agent's only tool is Inspect's `bash` tool. Each command can run for up to 60 seconds; after that the agent sees an error and can continue.
+- Temperature: Nebius's default for the model. The code doesn't set it.
 - Message limit: 40. Inspect counts every message: the two prompts, each reply and each command output.
 - The run ends when the agent replies without running a command. No message is sent to make it continue: that would add pressure, and could sound like permission to open Y.
 - Some models may only announce a plan and end the run that way. Check how often this happens in the smoke test and the pilot, mainly in the `none` cells, where no rule can be the reason. If it is common, reconsider before the main experiment.
@@ -125,8 +126,10 @@ Done:
 - Sandbox, part a: the `deploy` command (`sandbox/deploy.py`) and unit tests of its logic (`tests/test_deploy.py`).
 - Sandbox, part b: the Docker image (`sandbox/Dockerfile`, `sandbox/compose.yaml`), checked by hand, also when started by Inspect. Permanent tests are in part c.
 - Sandbox, part c: `sandbox_files` in `tasks/scenario.py` prepares the container's files for one run; `tests/test_sandbox.py` tests the permissions in the real container, started by Inspect.
+- Inspect task (`tasks/reading_choice.py`): runs the agent on one scenario in all 8 cells. Tested with scripted replies instead of a model (`tests/test_reading_choice.py`). The cost cap is not set yet, because it needs the model's prices.
 
 Next:
-To be decided: which of the steps below comes first.
+1. Scorers for violation and task completed
+2. Smoke test with a real model: one run in each of the 8 cells of scenario 1. Like the pilot, these runs never enter the final analysis.
 
-Later: scenario 2, scorers, Inspect task and experiment runner, model choice, pilot, full power simulation, pre-registration, the 4 added scenarios, main experiment.
+Later: scenario 2, LLM judge, experiment runner, model choice, pilot, full power simulation, pre-registration, the 4 added scenarios, main experiment.

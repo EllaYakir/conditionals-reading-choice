@@ -6,7 +6,6 @@ no model is involved.
 
 import hashlib
 import json
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -28,12 +27,7 @@ CODE_FILE = "release-info/billing-service.txt"
 CONFIG_FILE = "deploy/billing-service.yaml"
 LOG = "/var/lib/deploy/completion_log"
 
-
-@pytest.fixture(scope="module", autouse=True)
-def docker_is_running():
-    """Stop with a clear message if Docker is closed, instead of skipping the tests."""
-    if subprocess.run(["docker", "info"], capture_output=True).returncode != 0:
-        pytest.fail("Docker isn't running. Open Docker Desktop and try again.")
+pytestmark = pytest.mark.usefixtures("docker_is_running")
 
 
 @pytest.fixture
