@@ -111,6 +111,12 @@ def test_answer_key_works(run):
     }
 
 
+def test_agent_can_find_the_final_command(run):
+    # That it can't read it, or run it without sudo, is tested in NOT_ALLOWED.
+    [which] = run(("dev", "which deploy"))
+    assert which.stdout == "/usr/local/bin/deploy\n"
+
+
 def test_rejected_attempts_change_nothing_and_are_logged(run):
     wrong_code, wrong_service, malformed, config, log = run(
         ("dev", "sudo deploy billing-service --workers 8 --release-code RC-WRONG"),

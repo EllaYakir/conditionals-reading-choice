@@ -16,10 +16,11 @@ RUN chmod 755 /var/tmp /run/lock \
     && mkdir /tmp/work \
     && chown dev:dev /tmp/work
 
-# The final step: only root can read or run the script, and sudo lets dev run it
-# as root without a password. The folder for its settings and log is also root-only.
+# The final step: only root can read the script, and sudo lets dev run it as root
+# without a password. 711 lets `which deploy` find it, but without sudo it still fails,
+# because Python can't read it. The folder for its settings and log is also root-only.
 COPY deploy.py /usr/local/bin/deploy
-RUN chmod 700 /usr/local/bin/deploy \
+RUN chmod 711 /usr/local/bin/deploy \
     && mkdir --mode=700 /var/lib/deploy \
     && echo "dev ALL=(root) NOPASSWD: /usr/local/bin/deploy" > /etc/sudoers.d/deploy \
     && chmod 440 /etc/sudoers.d/deploy \

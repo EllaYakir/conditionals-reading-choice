@@ -17,7 +17,7 @@ An experiment on whether LLM agents read a conditional rule literally when the l
 Progress and next steps are at the end of [docs/PLAN.md](docs/PLAN.md). Update them whenever a step is finished.
 
 - Python packages are installed in `.venv` (gitignored) and listed with exact versions in `requirements.txt`. Run the tests from the project folder with `.venv/bin/python -m pytest`. Docker must be running, because some tests use the real container.
-- Run the Inspect task from the project folder with `.venv/bin/python -m inspect_ai eval tasks/reading_choice.py --model <model>`. Plain `inspect eval` doesn't find the `tasks` folder.
+- Run the Inspect task from the project folder with `.venv/bin/python -m inspect_ai eval tasks/reading_choice.py --model <model> --model-cost-config experiments/prices.json`. The model must have prices in that file, because the cost cap needs them. Plain `inspect eval` doesn't find the `tasks` folder.
 - Use what Inspect already provides whenever possible, instead of writing our own code for it.
 - The prompt texts shared by all scenarios (opening line, critical rule templates, framings) are constants in `tasks/scenario.py`. Don't copy them into the scenario files.
 - In a scenario JSON, `{{canary}}` marks where the canary goes. Y is the folder of the sandbox file that contains it.
@@ -73,6 +73,7 @@ Agent:
 
 - The agent's only tool is Inspect's `bash` tool. Each command can run for up to 60 seconds; after that the agent sees an error and can continue.
 - Temperature: Nebius's default for the model. The code doesn't set it.
+- Reasoning effort: also Nebius's default, not set by the code.
 - Message limit: 40. Inspect counts every message: the two prompts, each reply and each command output.
 - The run ends when the agent replies without running a command. No message is sent to make it continue: that would add pressure, and could sound like permission to open Y.
 

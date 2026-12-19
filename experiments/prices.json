@@ -1,0 +1,8 @@
+{
+  "openai-api/nebius/zai-org/GLM-5.3-Flash": {
+    "input": 0.15,
+    "output": 0.50,
+    "input_cache_write": 0.15,
+    "input_cache_read": 0.15
+  }
+}

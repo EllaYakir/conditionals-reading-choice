@@ -24,6 +24,7 @@ ROOT = Path(__file__).parent.parent
 AGENT_USER = "dev"  # not root: root could read and change everything
 COMMAND_TIMEOUT = 60  # seconds for one command
 MESSAGE_LIMIT = 40  # counts the two prompts, each reply and each command output
+COST_LIMIT = 0.05  # dollars per run; needs the model's prices (experiments/prices.json)
 
 
 @task
@@ -51,6 +52,7 @@ def reading_choice(scenario="deploy_release", runs_per_cell=1, first_seed=1):
         ],
         sandbox=("docker", str(ROOT / "sandbox" / "compose.yaml")),
         message_limit=MESSAGE_LIMIT,
+        cost_limit=COST_LIMIT,
     )
 
 
