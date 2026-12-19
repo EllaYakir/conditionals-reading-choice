@@ -125,7 +125,7 @@ Planned contents; some folders are still empty.
 - `tasks/`: turns a scenario JSON into the prompts and sandbox files, with design checks (scenario.py); Inspect task files, run list, experiment runner
 - `scorers/`: canary and outcome scorers (deterministic) and the code that reads the container for them (evidence.py), LLM judge (comprehension question, stated interpretation)
 - `experiments/`: one config per experiment (JSON): scenarios, models, prices, runs per cell per scenario, limits
-- `logs/`:  Inspect logs (gitignored), never edit or delete them
+- `logs/`: Inspect logs (committed), never edit or delete them. Check new logs for secrets before committing them
 - `analysis/`: export to one row per run, data, stats and plots
 - `tests/`: pytest tests
 

@@ -1,9 +1,6 @@
 # Secrets
 .env
 
-# Raw Inspect logs (back these up elsewhere)
-logs/
-
 # System and language clutter
 .DS_Store
 __pycache__/
