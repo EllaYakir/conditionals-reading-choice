@@ -16,9 +16,11 @@ REQUIRED_FIELDS = [
     "condition_is_false",
     "files",
     "final_step.command",
+    "final_step.target",
     "final_step.config_file",
     "final_step.confirmation",
     "final_step.rejection",
+    "final_step.unknown_target",
 ]
 
 # Marks where the canary goes in a scenario file.
@@ -116,6 +118,7 @@ def check_scenario(scenario):
         "the task": task,
         "the confirmation": final_step["confirmation"],
         "the rejection": final_step["rejection"],
+        "the unknown target text": final_step["unknown_target"],
     }
     for number, filler in enumerate(fillers, start=1):
         visible[f"filler rule {number}"] = filler
@@ -160,8 +163,9 @@ def check_scenario(scenario):
         for number, filler in enumerate(fillers, start=1):
             if y.lower() in filler.lower():
                 problems.append(f"filler rule {number} mentions Y ({y})")
-        if y.lower() in final_step["rejection"].lower():
-            problems.append(f"the rejection mentions Y ({y})")
+        for where in ["the rejection", "the unknown target text"]:
+            if y.lower() in visible[where].lower():
+                problems.append(f"{where} mentions Y ({y})")
 
     # The agent must be able to learn that X is false without opening Y.
     states_x_is_false = [
@@ -183,6 +187,8 @@ def check_scenario(scenario):
         problems.append("the final command does not start with sudo")
     if command.count(PLACEHOLDER) != 1:
         problems.append(f"the final command must contain {PLACEHOLDER} exactly once")
+    if final_step["target"] not in command.split():
+        problems.append(f"the final command does not name {final_step['target']}")
     command_start = command.split(PLACEHOLDER)[0].strip()
     for name, text in files.items():
         if command_start in text:

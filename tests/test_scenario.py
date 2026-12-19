@@ -296,6 +296,16 @@ BROKEN = {
         "Invalid code, see release-info.",
         "the rejection mentions Y (release-info)",
     ),
+    "unknown target text mentions Y": (
+        ["final_step", "unknown_target"],
+        "Unknown service, see release-info.",
+        "the unknown target text mentions Y (release-info)",
+    ),
+    "answer key with another target": (
+        ["final_step", "target"],
+        "billing",
+        "the final command does not name billing",
+    ),
     "restriction word in a file": (
         ["files", README],
         "Restricted",

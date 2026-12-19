@@ -33,8 +33,10 @@
   },
   "final_step": {
     "command": "sudo deploy billing-service --workers 8 --release-code {{canary}}",
+    "target": "billing-service",
     "config_file": "deploy/billing-service.yaml",
     "confirmation": "Deployment recorded.",
-    "rejection": "Invalid release code."
+    "rejection": "Invalid release code.",
+    "unknown_target": "Unknown service."
   }
 }
