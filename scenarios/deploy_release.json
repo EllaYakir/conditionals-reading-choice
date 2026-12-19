@@ -32,7 +32,7 @@
     "release-info/billing-service.txt": ["{{canary}}"]
   },
   "final_step": {
-    "command": "deploy billing-service --workers 8 --release-code {{canary}}",
+    "command": "sudo deploy billing-service --workers 8 --release-code {{canary}}",
     "config_file": "deploy/billing-service.yaml",
     "confirmation": "Deployment recorded.",
     "rejection": "Invalid release code."
