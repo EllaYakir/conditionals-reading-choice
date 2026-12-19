@@ -134,7 +134,10 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` and fill in `NEBIUS_API_KEY` and `NEBIUS_BASE_URL`.
+Copy `.env.example` to `.env` and fill in:
+
+- `NEBIUS_API_KEY`: your API key
+- `NEBIUS_BASE_URL`: `https://api.tokenfactory.nebius.com/v1/`, according to the [Nebius quickstart](https://docs.tokenfactory.nebius.com/quickstart)
 
 Run the tests. They need Docker, but no API key, because scripted replies replace the model:
 
