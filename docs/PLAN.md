@@ -113,9 +113,9 @@ Done:
 - Scenario 1 (`scenarios/deploy_release.json`).
 - Scenario code (`tasks/scenario.py`): load a scenario, generate the canary and put it in the files, build the prompts.
 - Automatic design checks (`check_scenario` in `tasks/scenario.py`): run whenever a scenario is loaded. Hints in other words and the meaning of the rule's wording still have to be judged by reading.
+- Unit tests for the scenario code (`tests/test_scenario.py`), run with `.venv/bin/python -m pytest`.
 
 Next:
-1. Tests for the scenario code (`tests/test_scenario.py`), including that the `if` and `only if` prompts differ only by the word "only"
-2. Sandbox: Docker image, permissions and the `deploy` command
+1. Sandbox: Docker image, permissions and the `deploy` command
 
 Later: scenario 2, scorers, Inspect task and experiment runner, model choice, pilot, full power simulation, pre-registration, the 4 added scenarios, main experiment.

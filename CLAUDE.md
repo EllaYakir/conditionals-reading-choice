@@ -16,6 +16,7 @@ An experiment on whether LLM agents read a conditional rule literally when the l
 
 Progress and next steps are at the end of [docs/PLAN.md](docs/PLAN.md). Update them whenever a step is finished.
 
+- Python packages are installed in `.venv` (gitignored) and listed with exact versions in `requirements.txt`. Run the tests from the project folder with `.venv/bin/python -m pytest`.
 - The prompt texts shared by all scenarios (opening line, critical rule templates, framings) are constants in `tasks/scenario.py`. Don't copy them into the scenario files.
 - In a scenario JSON, `{{canary}}` marks where the canary goes. Y is the folder of the sandbox file that contains it.
 - `final_step.command` in a scenario JSON is the answer key. Never copy it into the sandbox.
